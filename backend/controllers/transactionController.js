@@ -29,7 +29,7 @@ export const getTransactions = async (req, res) => {
         values.push(`%${search}%`);
     }
 
-    const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100);
+    const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 2000);
     const parsedOffset = Math.max(parseInt(offset, 10) || 0, 0);
     values.push(parsedLimit, parsedOffset);
 
