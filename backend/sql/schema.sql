@@ -13,7 +13,7 @@ CREATE TABLE categories (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(50) NOT NULL,
-    type VARCHAR(10) NOT NULL CHECK (type IN ('pemasukan', 'pengeluaran')),
+    type VARCHAR(15) NOT NULL CHECK (type IN ('pemasukan', 'pengeluaran')),
     icon VARCHAR(50),
     color VARCHAR(7),
     is_default BOOLEAN DEFAULT FALSE,
@@ -26,7 +26,7 @@ CREATE TABLE transactions (
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     category_id INT REFERENCES categories(id) ON DELETE SET NULL,
     amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
-    type VARCHAR(10) NOT NULL CHECK (type IN ('pemasukan', 'pengeluaran')),
+    type VARCHAR(15) NOT NULL CHECK (type IN ('pemasukan', 'pengeluaran')),
     description VARCHAR(255),
     transaction_date DATE NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
