@@ -1,25 +1,43 @@
+import { createElement } from 'react';
 import { lucideIconByName } from '../utils/icons.js';
 
 const dimensionMap = {
-    sm: { box: 'h-8 w-8', icon: 14 },
-    md: { box: 'h-9 w-9', icon: 16 },
-    lg: { box: 'h-12 w-12', icon: 22 },
+    sm: { box: 'h-8 w-8 rounded-lg', icon: 15 },
+    md: { box: 'h-9 w-9 rounded-xl', icon: 16 },
+    lg: { box: 'h-11 w-11 rounded-xl', icon: 20 },
 };
 
-const CategoryBadge = ({ name, icon, color, size = 'md' }) => {
-    const Icon = lucideIconByName(icon);
-    const { box, icon: iconSize } = dimensionMap[size];
+const CategoryBadge = ({ name, icon, color, size = 'md', subtitle = null }) => {
+    const { box, icon: iconSize } = dimensionMap[size] || dimensionMap.md;
     const baseColor = color || '#64748B';
 
     return (
         <div className="flex items-center gap-3 min-w-0">
             <div
-                className={`${box} rounded-lg flex items-center justify-center shrink-0`}
-                style={{ backgroundColor: baseColor + '1A' }}
+                className={`${box} flex items-center justify-center shrink-0 border`}
+                style={{
+                    backgroundColor: `${baseColor}18`,
+                    borderColor: `${baseColor}30`,
+                }}
+                aria-hidden="true"
             >
-                <Icon size={iconSize} style={{ color: baseColor }} />
+                {createElement(lucideIconByName(icon), {
+                    size: iconSize,
+                    style: { color: baseColor },
+                })}
             </div>
-            {name && <span className="font-medium text-slate-900 truncate">{name}</span>}
+            {(name || subtitle) && (
+                <div className="min-w-0">
+                    {name && (
+                        <div className="text-sm font-medium text-[var(--text-primary)] truncate">
+                            {name}
+                        </div>
+                    )}
+                    {subtitle && (
+                        <div className="text-xs text-[var(--text-muted)] truncate">{subtitle}</div>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

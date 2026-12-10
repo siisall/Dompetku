@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import api from '../lib/axios.js';
 import { API_PATHS } from '../utils/apiPaths.js';
 import { todayDateString } from '../utils/format.js';
@@ -13,8 +14,7 @@ const TransactionForm = ({ initial, categories, onSaved, onCancel }) => {
         amount: initial?.amount || '',
         categoryId: initial?.category_id || '',
         description: initial?.description || '',
-        transactionDate:
-            initial?.transaction_date?.split('T')[0] || todayDateString(),
+        transactionDate: initial?.transaction_date?.split('T')[0] || todayDateString(),
     });
     const [saving, setSaving] = useState(false);
 
@@ -40,7 +40,7 @@ const TransactionForm = ({ initial, categories, onSaved, onCancel }) => {
             }
             onSaved();
         } catch (err) {
-            toast.error(err.response?.data?.message || 'Gagal menyimpan');
+            toast.error(err.response?.data?.message || 'Gagal menyimpan transaksi');
         } finally {
             setSaving(false);
         }
@@ -48,40 +48,54 @@ const TransactionForm = ({ initial, categories, onSaved, onCancel }) => {
 
     return (
         <form onSubmit={submit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
                 <button
                     type="button"
                     onClick={() => setForm({ ...form, type: 'pengeluaran', categoryId: '' })}
-                    className={`py-2 px-4 rounded-lg text-sm font-medium transition ${
+                    className={`h-9 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
                         form.type === 'pengeluaran'
-                            ? 'bg-rose-500 text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            ? 'bg-[var(--bg-surface)] text-[var(--expense)] shadow-xs border border-[var(--border-subtle)]'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                 >
+                    <ArrowDownRight size={14} />
                     Pengeluaran
                 </button>
                 <button
                     type="button"
                     onClick={() => setForm({ ...form, type: 'pemasukan', categoryId: '' })}
-                    className={`py-2 px-4 rounded-lg text-sm font-medium transition ${
+                    className={`h-9 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
                         form.type === 'pemasukan'
-                            ? 'bg-emerald-500 text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            ? 'bg-[var(--bg-surface)] text-[var(--income)] shadow-xs border border-[var(--border-subtle)]'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                 >
+                    <ArrowUpRight size={14} />
                     Pemasukan
                 </button>
             </div>
 
-            <Input
-                label="Jumlah"
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                    label="Nominal"
+                    type="number"
+                    step="any"
+                    min="0.01"
+                    required
+                    placeholder="0"
+                    className="font-mono-num"
+                    value={form.amount}
+                    onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                />
+
+                <Input
+                    label="Tanggal Transaksi"
+                    type="date"
+                    required
+                    value={form.transactionDate}
+                    onChange={(e) => setForm({ ...form, transactionDate: e.target.value })}
+                />
+            </div>
 
             <Select
                 label="Kategori"
@@ -98,25 +112,17 @@ const TransactionForm = ({ initial, categories, onSaved, onCancel }) => {
 
             <Input
                 label="Deskripsi"
-                placeholder="cth. Kopi di kafe"
+                placeholder="cth. Makan siang bersama tim, Tagihan listrik"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
 
-            <Input
-                label="Tanggal"
-                type="date"
-                required
-                value={form.transactionDate}
-                onChange={(e) => setForm({ ...form, transactionDate: e.target.value })}
-            />
-
-            <div className="flex gap-2 justify-end pt-2">
+            <div className="flex gap-2 justify-end pt-3 border-t border-[var(--border-subtle)]">
                 <Button type="button" variant="outline" onClick={onCancel}>
                     Batal
                 </Button>
                 <Button type="submit" disabled={saving}>
-                    {saving ? 'Menyimpan...' : 'Simpan'}
+                    {saving ? 'Menyimpan...' : initial ? 'Simpan Perubahan' : 'Catat Transaksi'}
                 </Button>
             </div>
         </form>

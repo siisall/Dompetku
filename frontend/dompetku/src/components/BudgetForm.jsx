@@ -34,7 +34,7 @@ const BudgetForm = ({ initial, categories, onSaved, onCancel }) => {
             }
             onSaved();
         } catch (err) {
-            toast.error(err.response?.data?.message || 'Gagal menyimpan');
+            toast.error(err.response?.data?.message || 'Gagal menyimpan anggaran');
         } finally {
             setSaving(false);
         }
@@ -44,7 +44,7 @@ const BudgetForm = ({ initial, categories, onSaved, onCancel }) => {
         <form onSubmit={submit} className="space-y-4">
             {!initial && (
                 <Select
-                    label="Kategori"
+                    label="Kategori Pengeluaran"
                     required
                     value={form.categoryId}
                     onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
@@ -59,17 +59,19 @@ const BudgetForm = ({ initial, categories, onSaved, onCancel }) => {
             )}
 
             <Input
-                label="Jumlah"
+                label="Batas Maksimal Anggaran"
                 type="number"
-                step="0.01"
+                step="any"
                 min="0.01"
                 required
+                placeholder="cth. 1500000"
+                className="font-mono-num"
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
             />
 
             <Select
-                label="Periode"
+                label="Siklus Periode"
                 value={form.period}
                 onChange={(e) => setForm({ ...form, period: e.target.value })}
             >
@@ -77,12 +79,12 @@ const BudgetForm = ({ initial, categories, onSaved, onCancel }) => {
                 <option value="mingguan">Mingguan</option>
             </Select>
 
-            <div className="flex gap-2 justify-end pt-2">
+            <div className="flex gap-2 justify-end pt-3 border-t border-[var(--border-subtle)]">
                 <Button type="button" variant="outline" onClick={onCancel}>
                     Batal
                 </Button>
                 <Button type="submit" disabled={saving}>
-                    {saving ? 'Menyimpan...' : 'Simpan'}
+                    {saving ? 'Menyimpan...' : initial ? 'Simpan Perubahan' : 'Tetapkan Anggaran'}
                 </Button>
             </div>
         </form>

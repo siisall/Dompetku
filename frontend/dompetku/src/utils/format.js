@@ -9,6 +9,21 @@ export const formatCurrency = (amount, currency = 'IDR') => {
     }).format(value);
 };
 
+export const formatCompactNumber = (amount, currency = 'IDR') => {
+    const value = Number(amount) || 0;
+    const abs = Math.abs(value);
+    const sign = value < 0 ? '-' : '';
+    if (currency === 'IDR') {
+        if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+        if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1).replace(/\.0$/, '')}jt`;
+        if (abs >= 1_000) return `${sign}${Math.round(abs / 1_000)}rb`;
+        return `${sign}${Math.round(abs)}`;
+    }
+    if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1)}M`;
+    if (abs >= 1_000) return `${sign}${(abs / 1_000).toFixed(0)}k`;
+    return `${sign}${abs}`;
+};
+
 export const formatDate = (dateStr) => {
     if (!dateStr) return '';
     return new Date(dateStr).toLocaleDateString('id-ID', {

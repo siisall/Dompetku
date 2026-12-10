@@ -1,14 +1,21 @@
 const EmptyState = ({ icon: Icon, title, description, action }) => {
     return (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
             {Icon && (
-                <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-4">
-                    <Icon size={24} className="text-slate-400" />
+                <div
+                    aria-hidden="true"
+                    className="h-12 w-12 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-center mb-4 text-[var(--text-muted)]"
+                >
+                    <Icon size={22} />
                 </div>
             )}
-            <h3 className="font-semibold text-slate-900 mb-1">{title}</h3>
-            {description && <p className="text-sm text-slate-500 max-w-sm">{description}</p>}
-            {action && <div className="mt-4">{action}</div>}
+            <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1">{title}</h3>
+            {description && (
+                <p className="text-sm text-[var(--text-secondary)] max-w-sm leading-relaxed">
+                    {description}
+                </p>
+            )}
+            {action && <div className="mt-5">{action}</div>}
         </div>
     );
 };

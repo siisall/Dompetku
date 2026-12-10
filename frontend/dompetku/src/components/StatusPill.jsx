@@ -1,15 +1,19 @@
 const styles = {
-    income: 'bg-emerald-50 text-emerald-700',
-    expense: 'bg-rose-50 text-rose-700',
-    warning: 'bg-amber-50 text-amber-700',
-    info: 'bg-blue-50 text-blue-700',
-    critical: 'bg-red-50 text-red-700',
-    neutral: 'bg-slate-100 text-slate-700',
+    income: 'bg-[var(--income-soft)] text-[var(--income)] border-[var(--income)]/20',
+    expense: 'bg-[var(--expense-soft)] text-[var(--expense)] border-[var(--expense)]/20',
+    warning: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/20',
+    info: 'bg-[var(--info-soft)] text-[var(--info)] border-[var(--info)]/20',
+    critical: 'bg-[var(--expense-soft)] text-[var(--expense)] border-[var(--expense)]/25',
+    neutral: 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
 };
 
-const StatusPill = ({ variant = 'neutral', children }) => {
+const StatusPill = ({ variant = 'neutral', children, className = '' }) => {
     return (
-        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium capitalize ${styles[variant] || styles.neutral}`}>
+        <span
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md border text-[11px] font-semibold tracking-tight capitalize ${
+                styles[variant] || styles.neutral
+            } ${className}`}
+        >
             {children}
         </span>
     );

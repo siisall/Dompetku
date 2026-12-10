@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
     ChevronDown,
-    ChevronUp,
     Check,
     AlertCircle,
     Lightbulb,
@@ -13,45 +13,55 @@ import {
 import { formatCurrency, timeAgo } from '../utils/format.js';
 
 const labelMap = {
-    monthly_summary: 'Ringkasan Bulanan',
-    budget_alert: 'Peringatan Anggaran',
-    savings_tips: 'Tips Berhemat',
+    monthly_summary: 'Ringkasan Kesehatan Bulanan',
+    budget_alert: 'Peringatan Batas Anggaran',
+    savings_tips: 'Strategi Penghematan',
 };
 
-const typeStyles = {
-    monthly_summary: { gradient: 'from-violet-400 to-violet-600', Icon: TrendingUp },
-    budget_alert: { gradient: 'from-rose-400 to-rose-600', Icon: AlertTriangle },
-    savings_tips: { gradient: 'from-blue-400 to-blue-600', Icon: Lightbulb },
+const typeMeta = {
+    monthly_summary: { Icon: TrendingUp, tone: 'text-[var(--accent-primary)] bg-[var(--accent-soft)] border-[var(--accent-border)]' },
+    budget_alert: { Icon: AlertTriangle, tone: 'text-[var(--expense)] bg-[var(--expense-soft)] border-[var(--expense)]/20' },
+    savings_tips: { Icon: Lightbulb, tone: 'text-[var(--info)] bg-[var(--info-soft)] border-[var(--info)]/20' },
 };
 
 const HealthScoreGauge = ({ score = 0 }) => {
     const safe = Math.max(0, Math.min(100, Number(score) || 0));
-    const radius = 52;
+    const radius = 50;
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - (safe / 100) * circumference;
-    const color = safe >= 70 ? '#10B981' : safe >= 40 ? '#F59E0B' : '#F43F5E';
+    const color =
+        safe >= 70 ? 'var(--income)' : safe >= 40 ? 'var(--warning)' : 'var(--expense)';
     const label = safe >= 70 ? 'Sehat' : safe >= 40 ? 'Waspada' : 'Berisiko';
 
     return (
-        <div className="relative h-36 w-36 shrink-0">
+        <div className="relative h-32 w-32 shrink-0">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r={radius} stroke="#E2E8F0" strokeWidth="10" fill="none" />
+                <circle
+                    cx="60"
+                    cy="60"
+                    r={radius}
+                    stroke="var(--border-subtle)"
+                    strokeWidth="9"
+                    fill="none"
+                />
                 <circle
                     cx="60"
                     cy="60"
                     r={radius}
                     stroke={color}
-                    strokeWidth="10"
+                    strokeWidth="9"
                     fill="none"
                     strokeDasharray={circumference}
                     strokeDashoffset={offset}
                     strokeLinecap="round"
-                    style={{ transition: 'stroke-dashoffset 1s ease-out' }}
+                    style={{ transition: 'stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <div className="text-4xl font-bold tracking-tight text-slate-900">{safe}</div>
-                <div className="text-[10px] uppercase tracking-wider font-semibold" style={{ color }}>
+                <div className="font-mono-num text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+                    {safe}
+                </div>
+                <div className="text-[11px] font-semibold" style={{ color }}>
                     {label}
                 </div>
             </div>
@@ -59,74 +69,64 @@ const HealthScoreGauge = ({ score = 0 }) => {
     );
 };
 
-const Stat = ({ label, value, accent = 'slate' }) => {
-    const accents = {
-        emerald: 'text-emerald-600',
-        rose: 'text-rose-600',
-        violet: 'text-violet-600',
-        amber: 'text-amber-600',
-        slate: 'text-slate-900',
-    };
-    return (
-        <div className="bg-slate-50 rounded-2xl p-4">
-            <div className="text-xs text-slate-500 mb-1 font-medium">{label}</div>
-            <div className={`text-xl font-bold tracking-tight ${accents[accent]}`}>{value}</div>
-        </div>
-    );
-};
+const StatBlock = ({ label, value, tone = 'text-[var(--text-primary)]' }) => (
+    <div className="rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-subtle)] p-4">
+        <div className="text-xs text-[var(--text-muted)] mb-1 font-medium">{label}</div>
+        <div className={`font-mono-num text-lg font-bold tracking-tight ${tone}`}>{value}</div>
+    </div>
+);
 
 const MonthlySummaryView = ({ c, currency }) => (
     <div className="space-y-6">
-        <div className="flex flex-col md:flex-row gap-6 items-center bg-linear-to-br from-violet-50 via-white to-blue-50 rounded-2xl p-6 border border-slate-100">
+        <div className="flex flex-col md:flex-row gap-6 items-center rounded-2xl p-5 sm:p-6 bg-[var(--bg-subtle)]/60 border border-[var(--border-subtle)]">
             <HealthScoreGauge score={c.healthScore} />
             <div className="flex-1 min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-2">
-                    Ringkasan AI
+                <div className="text-xs font-semibold text-[var(--accent-primary)] mb-1.5">
+                    Ikhtisar Eksekutif Gemini
                 </div>
-                <p className="text-slate-700 leading-relaxed">{c.summary}</p>
+                <p className="text-sm text-[var(--text-primary)] leading-relaxed">{c.summary}</p>
                 {c.topSpendingCategory && (
-                    <div className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-full">
-                        <span className="text-slate-400">Kategori terbesar</span>
-                        <span className="font-semibold text-slate-900">{c.topSpendingCategory}</span>
+                    <div className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-lg">
+                        <span className="text-[var(--text-muted)]">Pos pengeluaran tertinggi:</span>
+                        <span className="font-semibold text-[var(--text-primary)]">
+                            {c.topSpendingCategory}
+                        </span>
                     </div>
                 )}
             </div>
         </div>
 
         {typeof c.estimatedMonthlySavings === 'number' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <Stat label="Skor Kesehatan" value={`${c.healthScore ?? 0}/100`} accent="violet" />
-                <Stat
-                    label="Estimasi Hemat"
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <StatBlock label="Skor Kesehatan" value={`${c.healthScore ?? 0}/100`} />
+                <StatBlock
+                    label="Estimasi Tabungan"
                     value={`${formatCurrency(c.estimatedMonthlySavings, currency)}/bln`}
-                    accent="emerald"
+                    tone="text-[var(--income)]"
                 />
-                <Stat
-                    label="Rekomendasi"
-                    value={c.recommendations?.length || 0}
-                    accent="slate"
+                <StatBlock
+                    label="Jumlah Rekomendasi"
+                    value={`${c.recommendations?.length || 0} langkah`}
                 />
             </div>
         )}
 
         {c.highlights?.length > 0 && (
-            <div>
-                <div className="flex items-center gap-2 mb-3">
-                    <Check size={14} className="text-emerald-600" />
-                    <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                        Hal yang sudah baik
-                    </h4>
+            <div className="space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
+                    <Check size={14} className="text-[var(--income)]" />
+                    <span>Indikator Positif</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {c.highlights.map((h, i) => (
                         <div
                             key={i}
-                            className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-start gap-3"
+                            className="p-4 rounded-xl bg-[var(--income-soft)] border border-[var(--income)]/20 flex items-start gap-3"
                         >
-                            <div className="h-6 w-6 rounded-full bg-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
-                                <Check size={12} className="text-white" strokeWidth={3} />
-                            </div>
-                            <p className="text-sm text-emerald-900 leading-relaxed">{h}</p>
+                            <Check size={15} className="text-[var(--income)] shrink-0 mt-0.5" />
+                            <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
+                                {h}
+                            </p>
                         </div>
                     ))}
                 </div>
@@ -134,23 +134,21 @@ const MonthlySummaryView = ({ c, currency }) => (
         )}
 
         {c.concerns?.length > 0 && (
-            <div>
-                <div className="flex items-center gap-2 mb-3">
-                    <AlertCircle size={14} className="text-rose-600" />
-                    <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                        Hal yang perlu diwaspadai
-                    </h4>
+            <div className="space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
+                    <AlertCircle size={14} className="text-[var(--expense)]" />
+                    <span>Area yang Perlu Diwaspadai</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {c.concerns.map((concern, i) => (
                         <div
                             key={i}
-                            className="p-4 bg-rose-50 border border-rose-100 rounded-2xl flex items-start gap-3"
+                            className="p-4 rounded-xl bg-[var(--expense-soft)] border border-[var(--expense)]/20 flex items-start gap-3"
                         >
-                            <div className="h-6 w-6 rounded-full bg-rose-500 flex items-center justify-center shrink-0 mt-0.5">
-                                <AlertCircle size={12} className="text-white" strokeWidth={3} />
-                            </div>
-                            <p className="text-sm text-rose-900 leading-relaxed">{concern}</p>
+                            <AlertCircle size={15} className="text-[var(--expense)] shrink-0 mt-0.5" />
+                            <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
+                                {concern}
+                            </p>
                         </div>
                     ))}
                 </div>
@@ -158,25 +156,27 @@ const MonthlySummaryView = ({ c, currency }) => (
         )}
 
         {c.recommendations?.length > 0 && (
-            <div>
-                <div className="flex items-center gap-2 mb-3">
-                    <Sparkles size={14} className="text-violet-600" />
-                    <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                        Rekomendasi
-                    </h4>
+            <div className="space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
+                    <Sparkles size={14} className="text-[var(--accent-primary)]" />
+                    <span>Rekomendasi Tindakan</span>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                     {c.recommendations.map((r, i) => (
                         <div
                             key={i}
-                            className="p-4 bg-white border border-slate-200 hover:border-violet-200 rounded-2xl transition flex items-start gap-3"
+                            className="p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-start gap-3.5"
                         >
-                            <div className="h-7 w-7 rounded-full bg-linear-to-br from-violet-400 to-violet-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                            <div className="font-mono-num h-6 w-6 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-xs font-bold text-[var(--accent-primary)] shrink-0">
                                 {i + 1}
                             </div>
                             <div className="flex-1 min-w-0">
-                                <div className="font-semibold text-sm text-slate-900 mb-0.5">{r.title}</div>
-                                <p className="text-sm text-slate-600 leading-relaxed">{r.detail}</p>
+                                <div className="font-semibold text-sm text-[var(--text-primary)] mb-0.5">
+                                    {r.title}
+                                </div>
+                                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                                    {r.detail}
+                                </p>
                             </div>
                         </div>
                     ))}
@@ -195,51 +195,56 @@ const SavingsTipsView = ({ c, currency }) => {
     return (
         <div className="space-y-5">
             {c.overallTip && (
-                <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-violet-500 to-violet-700 p-5 text-white">
-                    <div className="absolute top-0 right-0 -mt-8 -mr-8 h-32 w-32 bg-white/10 rounded-full blur-2xl" />
-                    <div className="relative flex items-start gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                            <Lightbulb size={18} className="text-white" />
+                <div className="rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent-border)] p-5 flex items-start gap-3.5">
+                    <div className="h-9 w-9 rounded-xl bg-[var(--accent-primary)] text-[var(--text-on-accent)] flex items-center justify-center shrink-0">
+                        <Lightbulb size={17} />
+                    </div>
+                    <div>
+                        <div className="text-xs font-bold text-[var(--accent-primary)] mb-1">
+                            Strategi Utama
                         </div>
-                        <div>
-                            <div className="text-[11px] uppercase tracking-wider font-semibold text-white/70 mb-1">
-                                Saran utama
-                            </div>
-                            <p className="text-sm leading-relaxed font-medium">{c.overallTip}</p>
-                        </div>
+                        <p className="text-sm text-[var(--text-primary)] leading-relaxed font-medium">
+                            {c.overallTip}
+                        </p>
                     </div>
                 </div>
             )}
 
             {totalSavings > 0 && (
                 <div className="grid grid-cols-2 gap-3">
-                    <Stat label="Total potensi hemat" value={`${formatCurrency(totalSavings, currency)}/bln`} accent="emerald" />
-                    <Stat label="Jumlah tips" value={c.tips?.length || 0} accent="violet" />
+                    <StatBlock
+                        label="Total Potensi Hemat"
+                        value={`${formatCurrency(totalSavings, currency)}/bln`}
+                        tone="text-[var(--income)]"
+                    />
+                    <StatBlock label="Rincian Strategi" value={`${c.tips?.length || 0} pos`} />
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {c.tips?.map((t, i) => {
                     const savings = Number(t.estimatedSavings) || 0;
                     return (
                         <div
                             key={i}
-                            className="group relative p-5 rounded-2xl bg-white border border-slate-100 hover:border-violet-200 hover:shadow-sm transition"
+                            className="p-5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-2.5"
                         >
-                            <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
                                 {t.category && (
-                                    <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-100 px-2.5 py-1 rounded-full">
+                                    <span className="text-[11px] font-semibold text-[var(--text-secondary)] bg-[var(--bg-subtle)] px-2.5 py-0.5 rounded-md">
                                         {t.category}
                                     </span>
                                 )}
                                 {savings > 0 && (
-                                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                                    <span className="font-mono-num inline-flex items-center gap-1 text-xs font-bold text-[var(--income)] bg-[var(--income-soft)] px-2 py-0.5 rounded-md">
                                         <TrendingUp size={11} />~{formatCurrency(savings, currency)}/bln
                                     </span>
                                 )}
                             </div>
-                            <h5 className="text-base font-bold text-slate-900 mb-1.5">{t.title}</h5>
-                            <p className="text-sm text-slate-600 leading-relaxed">{t.detail}</p>
+                            <h5 className="text-sm font-bold text-[var(--text-primary)]">{t.title}</h5>
+                            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                                {t.detail}
+                            </p>
                         </div>
                     );
                 })}
@@ -250,52 +255,65 @@ const SavingsTipsView = ({ c, currency }) => {
 
 const BudgetAlertView = ({ c }) => {
     const severity = c.severity || 'info';
-    const sev = {
-        info: { bg: 'bg-blue-50', border: 'border-blue-200', icon: 'bg-blue-500', text: 'text-blue-900', accent: 'text-blue-700' },
-        warning: { bg: 'bg-amber-50', border: 'border-amber-200', icon: 'bg-amber-500', text: 'text-amber-900', accent: 'text-amber-700' },
-        critical: { bg: 'bg-rose-50', border: 'border-rose-200', icon: 'bg-rose-500', text: 'text-rose-900', accent: 'text-rose-700' },
-    }[severity];
+    const sev =
+        {
+            info: {
+                box: 'bg-[var(--info-soft)] border-[var(--info)]/25',
+                accent: 'text-[var(--info)]',
+            },
+            warning: {
+                box: 'bg-[var(--warning-soft)] border-[var(--warning)]/25',
+                accent: 'text-[var(--warning)]',
+            },
+            critical: {
+                box: 'bg-[var(--expense-soft)] border-[var(--expense)]/25',
+                accent: 'text-[var(--expense)]',
+            },
+        }[severity] || {
+            box: 'bg-[var(--info-soft)] border-[var(--info)]/25',
+            accent: 'text-[var(--info)]',
+        };
 
     return (
         <div className="space-y-5">
-            <div className={`p-5 rounded-2xl ${sev.bg} ${sev.border} border`}>
+            <div className={`p-5 rounded-xl border ${sev.box}`}>
                 <div className="flex items-start gap-3">
-                    <div className={`h-10 w-10 rounded-xl ${sev.icon} flex items-center justify-center shrink-0`}>
-                        <AlertTriangle size={18} className="text-white" />
-                    </div>
+                    <AlertTriangle size={18} className={`${sev.accent} shrink-0 mt-0.5`} />
                     <div className="min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                            <span className={`text-[10px] uppercase tracking-wider font-bold ${sev.accent} bg-white/60 px-2 py-0.5 rounded-full`}>
-                                {severity}
-                            </span>
-                        </div>
-                        {c.title && <h4 className={`font-bold ${sev.text} text-base mb-1`}>{c.title}</h4>}
-                        <p className={`text-sm ${sev.text} opacity-90 leading-relaxed`}>{c.message}</p>
+                        <span className={`text-[11px] font-bold uppercase ${sev.accent}`}>
+                            {severity}
+                        </span>
+                        {c.title && (
+                            <h4 className="font-bold text-[var(--text-primary)] text-sm mt-0.5 mb-1">
+                                {c.title}
+                            </h4>
+                        )}
+                        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                            {c.message}
+                        </p>
                     </div>
                 </div>
             </div>
 
             {c.suggestions?.length > 0 && (
-                <div>
-                    <div className="flex items-center gap-2 mb-3">
-                        <ArrowRight size={14} className="text-violet-600" />
-                        <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                            Langkah yang disarankan
-                        </h4>
+                <div className="space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+                        <ArrowRight size={13} className="text-[var(--accent-primary)]" />
+                        <span>Langkah yang Disarankan</span>
                     </div>
-                    <div className="space-y-2">
-                        {c.suggestions.map((sug, i) => (
-                            <div
-                                key={i}
-                                className="p-4 bg-white border border-slate-200 hover:border-violet-200 rounded-2xl flex items-start gap-3 transition"
-                            >
-                                <div className="h-7 w-7 rounded-full bg-violet-50 flex items-center justify-center shrink-0 text-xs font-bold text-violet-700">
-                                    {i + 1}
-                                </div>
-                                <p className="text-sm text-slate-700 leading-relaxed">{sug}</p>
-                            </div>
-                        ))}
-                    </div>
+                    {c.suggestions.map((sug, i) => (
+                        <div
+                            key={i}
+                            className="p-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-start gap-3"
+                        >
+                            <span className="font-mono-num text-xs font-bold text-[var(--accent-primary)]">
+                                {i + 1}.
+                            </span>
+                            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                                {sug}
+                            </p>
+                        </div>
+                    ))}
                 </div>
             )}
         </div>
@@ -303,7 +321,7 @@ const BudgetAlertView = ({ c }) => {
 };
 
 const previewText = (insight) => {
-    const c = insight.content_json;
+    const c = insight.content_json || {};
     if (insight.insight_type === 'monthly_summary') return c.summary || '';
     if (insight.insight_type === 'budget_alert') return c.message || c.title || '';
     if (insight.insight_type === 'savings_tips') return c.overallTip || '';
@@ -311,20 +329,36 @@ const previewText = (insight) => {
 };
 
 const headerChip = (insight, currency) => {
-    const c = insight.content_json;
+    const c = insight.content_json || {};
     if (insight.insight_type === 'monthly_summary' && typeof c.healthScore === 'number') {
         const score = c.healthScore;
-        const tone = score >= 70 ? 'bg-emerald-50 text-emerald-700' : score >= 40 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700';
-        return <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${tone}`}>Skor {score}</span>;
+        const tone =
+            score >= 70
+                ? 'bg-[var(--income-soft)] text-[var(--income)]'
+                : score >= 40
+                ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                : 'bg-[var(--expense-soft)] text-[var(--expense)]';
+        return (
+            <span className={`font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-md ${tone}`}>
+                Skor {score}
+            </span>
+        );
     }
     if (insight.insight_type === 'budget_alert' && c.severity) {
-        const tone = c.severity === 'critical' ? 'bg-rose-50 text-rose-700' : c.severity === 'warning' ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-700';
-        return <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${tone}`}>{c.severity}</span>;
+        return (
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--warning-soft)] text-[var(--warning)] capitalize">
+                {c.severity}
+            </span>
+        );
     }
     if (insight.insight_type === 'savings_tips') {
         const total = (c.tips || []).reduce((s, t) => s + (Number(t.estimatedSavings) || 0), 0);
         if (total > 0) {
-            return <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">~{formatCurrency(total, currency)}/bln</span>;
+            return (
+                <span className="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--income-soft)] text-[var(--income)]">
+                    ~{formatCurrency(total, currency)}/bln
+                </span>
+            );
         }
     }
     return null;
@@ -332,40 +366,66 @@ const headerChip = (insight, currency) => {
 
 const InsightCard = ({ insight, currency = 'IDR', defaultExpanded = false }) => {
     const [expanded, setExpanded] = useState(defaultExpanded);
-    const c = insight.content_json;
-    const t = typeStyles[insight.insight_type] || typeStyles.monthly_summary;
-    const TypeIcon = t.Icon;
+    const c = insight.content_json || {};
+    const meta = typeMeta[insight.insight_type] || typeMeta.monthly_summary;
+    const TypeIcon = meta.Icon;
 
     return (
-        <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden hover:border-slate-200 transition">
+        <div className="surface-card rounded-2xl overflow-hidden hover:border-[var(--border-strong)] transition">
             <button
+                type="button"
                 onClick={() => setExpanded((v) => !v)}
-                className="w-full p-5 flex items-start gap-4 text-left hover:bg-slate-50/40 transition"
+                aria-expanded={expanded}
+                className="w-full p-5 flex items-start gap-4 text-left hover:bg-[var(--bg-hover)] transition cursor-pointer"
             >
-                <div className={`h-12 w-12 rounded-2xl bg-linear-to-br ${t.gradient} flex items-center justify-center shrink-0`}>
-                    <TypeIcon size={22} className="text-white" />
+                <div
+                    className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 ${meta.tone}`}
+                >
+                    <TypeIcon size={18} />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                        <h3 className="font-bold text-slate-900">{labelMap[insight.insight_type]}</h3>
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                        <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                            {labelMap[insight.insight_type] || 'Laporan AI'}
+                        </h3>
                         {headerChip(insight, currency)}
-                        <span className="text-xs text-slate-400">{timeAgo(insight.created_at)}</span>
+                        <span className="text-xs text-[var(--text-muted)]">
+                            {timeAgo(insight.created_at)}
+                        </span>
                     </div>
-                    <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">{previewText(insight)}</p>
+                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                        {previewText(insight)}
+                    </p>
                 </div>
-                {expanded ? (
-                    <ChevronUp size={18} className="text-slate-400 shrink-0 mt-1" />
-                ) : (
-                    <ChevronDown size={18} className="text-slate-400 shrink-0 mt-1" />
-                )}
+                <ChevronDown
+                    size={18}
+                    className={`text-[var(--text-muted)] shrink-0 mt-1 transition-transform duration-200 ${
+                        expanded ? 'rotate-180' : ''
+                    }`}
+                />
             </button>
-            {expanded && (
-                <div className="px-5 pb-6 border-t border-slate-100 pt-5">
-                    {insight.insight_type === 'monthly_summary' && <MonthlySummaryView c={c} currency={currency} />}
-                    {insight.insight_type === 'budget_alert' && <BudgetAlertView c={c} />}
-                    {insight.insight_type === 'savings_tips' && <SavingsTipsView c={c} currency={currency} />}
-                </div>
-            )}
+
+            <AnimatePresence initial={false}>
+                {expanded && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                    >
+                        <div className="px-5 pb-6 pt-5 border-t border-[var(--border-subtle)]">
+                            {insight.insight_type === 'monthly_summary' && (
+                                <MonthlySummaryView c={c} currency={currency} />
+                            )}
+                            {insight.insight_type === 'budget_alert' && <BudgetAlertView c={c} />}
+                            {insight.insight_type === 'savings_tips' && (
+                                <SavingsTipsView c={c} currency={currency} />
+                            )}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };

@@ -1,82 +1,96 @@
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { formatCurrency } from '../../utils/format.js';
 
-const GRADIENTS = [
-    { id: 'cat-violet', from: '#A78BFA', to: '#7C3AED', solid: '#7C3AED' },
-    { id: 'cat-orange', from: '#FB923C', to: '#EA580C', solid: '#EA580C' },
-    { id: 'cat-blue', from: '#60A5FA', to: '#2563EB', solid: '#2563EB' },
-    { id: 'cat-emerald', from: '#34D399', to: '#059669', solid: '#059669' },
-    { id: 'cat-rose', from: '#FB7185', to: '#E11D48', solid: '#E11D48' },
-    { id: 'cat-amber', from: '#FBBF24', to: '#D97706', solid: '#D97706' },
-];
+const PALETTE = ['#0F6E56', '#2563EB', '#D97706', '#C84B31', '#7C3AED', '#0EA5E9'];
+
+const CustomTooltip = ({ active, payload, currency }) => {
+    if (!active || !payload || payload.length === 0) return null;
+    const item = payload[0];
+
+    return (
+        <div className="surface-elevated rounded-xl px-3 py-2 text-xs border border-[var(--border-subtle)]">
+            <div className="font-semibold text-[var(--text-primary)]">{item.name}</div>
+            <div className="font-mono-num text-[var(--text-secondary)] mt-0.5">
+                {formatCurrency(item.value, currency)} ({item.payload.pct.toFixed(1)}%)
+            </div>
+        </div>
+    );
+};
 
 const CategoryBreakdownChart = ({ data, currency }) => {
     if (!data || data.length === 0) {
         return (
-            <div className="flex items-center justify-center h-64 text-sm text-slate-400">
-                Belum ada pengeluaran
+            <div className="flex items-center justify-center h-64 text-sm text-[var(--text-muted)]">
+                Belum ada pengeluaran bulan ini
             </div>
         );
     }
 
-    const top = data.slice(0, 5);
-    const formatted = top.map((d, i) => {
-        const g = GRADIENTS[i % GRADIENTS.length];
+    const totalAll = data.reduce((sum, d) => sum + parseFloat(d.total || 0), 0);
+    const top = data.slice(0, 5).map((d, i) => {
+        const value = parseFloat(d.total || 0);
         return {
             name: d.category_name,
-            value: parseFloat(d.total),
-            gradientId: g.id,
-            solid: g.solid,
+            value,
+            pct: totalAll > 0 ? (value / totalAll) * 100 : 0,
+            color: d.category_color || PALETTE[i % PALETTE.length],
         };
     });
 
     return (
-        <div>
-            <div className="h-44">
+        <div className="space-y-4">
+            <div className="relative h-44">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                        <defs>
-                            {GRADIENTS.map((g) => (
-                                <linearGradient key={g.id} id={g.id} x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor={g.from} />
-                                    <stop offset="100%" stopColor={g.to} />
-                                </linearGradient>
-                            ))}
-                        </defs>
                         <Pie
-                            data={formatted}
-                            innerRadius={40}
-                            outerRadius={70}
-                            paddingAngle={2}
+                            data={top}
+                            innerRadius={48}
+                            outerRadius={72}
+                            paddingAngle={3}
                             dataKey="value"
                             stroke="none"
                         >
-                            {formatted.map((entry) => (
-                                <Cell key={entry.name} fill={`url(#${entry.gradientId})`} />
+                            {top.map((entry) => (
+                                <Cell key={entry.name} fill={entry.color} />
                             ))}
                         </Pie>
-                        <Tooltip
-                            contentStyle={{
-                                borderRadius: 12,
-                                border: 'none',
-                                boxShadow: '0 4px 12px rgba(107, 114, 128, 0.15)',
-                                fontSize: 12,
-                            }}
-                            formatter={(v) => formatCurrency(v, currency)}
-                        />
+                        <Tooltip content={<CustomTooltip currency={currency} />} />
                     </PieChart>
                 </ResponsiveContainer>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span className="text-[10px] font-medium text-[var(--text-muted)]">
+                        Top {top.length}
+                    </span>
+                    <span className="font-mono-num text-xs font-bold text-[var(--text-primary)]">
+                        {formatCurrency(totalAll, currency)}
+                    </span>
+                </div>
             </div>
-            <div className="mt-3 space-y-2">
-                {formatted.map((c) => (
-                    <div key={c.name} className="flex items-center justify-between text-sm">
-                        <div className="flex items-center gap-2 min-w-0">
-                            <div className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: c.solid }} />
-                            <span className="text-xs text-slate-700 truncate">{c.name}</span>
+
+            <div className="space-y-2.5">
+                {top.map((c) => (
+                    <div key={c.name} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                                <span
+                                    className="h-2.5 w-2.5 rounded-xs shrink-0"
+                                    style={{ backgroundColor: c.color }}
+                                />
+                                <span className="font-medium text-[var(--text-primary)] truncate">
+                                    {c.name}
+                                </span>
+                            </div>
+                            <div className="font-mono-num text-[var(--text-secondary)] shrink-0">
+                                {formatCurrency(c.value, currency)}{' '}
+                                <span className="text-[var(--text-muted)]">({c.pct.toFixed(0)}%)</span>
+                            </div>
                         </div>
-                        <span className="text-xs font-medium text-slate-900 shrink-0 ml-2">
-                            {formatCurrency(c.value, currency)}
-                        </span>
+                        <div className="h-1 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                            <div
+                                className="h-full rounded-full"
+                                style={{ width: `${Math.min(c.pct, 100)}%`, backgroundColor: c.color }}
+                            />
+                        </div>
                     </div>
                 ))}
             </div>

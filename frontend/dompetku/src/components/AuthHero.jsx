@@ -1,347 +1,247 @@
-import {
-    Wallet,
-    TrendingUp,
-    Sparkles,
-    Utensils,
-    ShoppingBag,
-    Coffee,
-    Plane,
-    Calendar,
-    Receipt,
-} from 'lucide-react';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUpRight, ArrowDownRight, Sparkles, Shield, Layers } from 'lucide-react';
+import BrandMark from './BrandMark.jsx';
 
-const BalanceCard = () => (
-    <div className="bg-linear-to-br from-violet-600 via-violet-700 to-violet-800 rounded-2xl p-5 text-white shadow-xl shadow-violet-300/40 relative overflow-hidden">
-        <div className="absolute -top-8 -right-8 h-24 w-24 bg-white/10 rounded-full blur-2xl" />
-        <div className="relative flex items-center justify-between mb-4">
-            <div className="text-xs font-medium opacity-80">Total Saldo</div>
-            <Wallet size={16} className="opacity-80" />
-        </div>
-        <div className="relative text-3xl font-bold tracking-tight">Rp12.547.000</div>
-        <div className="relative flex items-center gap-1.5 mt-2 text-xs">
-            <TrendingUp size={11} />
-            <span className="font-semibold">+8.2%</span>
-            <span className="opacity-70">bulan ini</span>
-        </div>
-    </div>
-);
+const PREVIEW_TABS = [
+    { id: 'cashflow', label: 'Arus Kas' },
+    { id: 'budgets', label: 'Anggaran' },
+    { id: 'ai', label: 'Wawasan AI' },
+];
 
-const AIInsightCard = () => (
-    <div className="bg-white rounded-2xl p-4 shadow-lg shadow-violet-100 border border-slate-100">
-        <div className="flex items-start gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-linear-to-br from-violet-400 to-violet-600 flex items-center justify-center shrink-0">
-                <Sparkles size={16} className="text-white" />
-            </div>
-            <div className="min-w-0">
-                <div className="text-[10px] uppercase tracking-wider font-bold text-violet-600 mb-0.5">
-                    Wawasan AI
-                </div>
-                <div className="text-xs font-semibold text-slate-900 mb-0.5">Peringatan anggaran kopi</div>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Kurangi 2 gelas/minggu → hemat Rp250rb/bln
-                </p>
-            </div>
-        </div>
-    </div>
-);
+const AuthHero = ({
+    headline = 'Ketelitian buku besar untuk setiap rupiah Anda.',
+    subheadline = 'Catat arus kas harian, pantau batas anggaran kategori, dan dapatkan analisis finansial personal berbasis Gemini dalam satu ruang kerja yang tenang.',
+}) => {
+    const [activeTab, setActiveTab] = useState('cashflow');
 
-const BudgetProgressCard = () => (
-    <div className="bg-white rounded-2xl p-4 shadow-md border border-slate-100">
-        <div className="flex items-center gap-2 mb-3">
-            <div className="h-8 w-8 rounded-lg bg-amber-50 flex items-center justify-center">
-                <Utensils size={14} className="text-amber-600" />
-            </div>
-            <div>
-                <div className="text-xs font-semibold text-slate-900">Makanan & Minuman</div>
-                <div className="text-[10px] text-slate-500">Des 2026</div>
-            </div>
-        </div>
-        <div className="flex items-baseline justify-between mb-1.5">
-            <span className="text-base font-bold text-slate-900">Rp1,6jt</span>
-            <span className="text-[10px] text-slate-500">dari Rp2jt</span>
-        </div>
-        <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-amber-500 rounded-full" style={{ width: '80%' }} />
-        </div>
-        <div className="text-[10px] text-amber-600 font-medium mt-1.5">80% terpakai</div>
-    </div>
-);
+    return (
+        <div className="relative h-full w-full overflow-hidden bg-[#090E0C] text-[#ECF2EE] flex flex-col justify-between p-10 xl:p-14 select-none">
+            {/* Verified architectural glass-facade photograph duotoned softly into obsidian */}
+            <img
+                src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=80"
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                className="absolute inset-0 h-full w-full object-cover opacity-[0.13] mix-blend-luminosity pointer-events-none"
+            />
 
-const SubscriptionsCard = () => (
-    <div className="bg-white rounded-2xl p-4 shadow-md border border-slate-100">
-        <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-3">
-            Langganan
-        </div>
-        <div className="space-y-2.5">
-            {[
-                { name: 'Netflix', cost: 'Rp120rb', initial: 'N', color: 'bg-rose-500' },
-                { name: 'Spotify', cost: 'Rp55rb', initial: 'S', color: 'bg-emerald-500' },
-                { name: 'iCloud+', cost: 'Rp15rb', initial: 'i', color: 'bg-blue-500' },
-            ].map((s) => (
-                <div key={s.name} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <div className={`h-7 w-7 rounded-lg ${s.color} flex items-center justify-center text-white text-[11px] font-bold`}>
-                            {s.initial}
-                        </div>
-                        <span className="text-[11px] font-medium text-slate-900">{s.name}</span>
-                    </div>
-                    <span className="text-[11px] font-semibold text-slate-700">{s.cost}</span>
-                </div>
-            ))}
-        </div>
-    </div>
-);
+            {/* Architectural gradient & coordinate grid overlay */}
+            <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-b from-[#090E0C]/80 via-[#090E0C]/85 to-[#090E0C] pointer-events-none"
+            />
+            <div
+                aria-hidden="true"
+                className="absolute inset-0 opacity-[0.06] pointer-events-none"
+                style={{
+                    backgroundImage:
+                        'linear-gradient(to right, rgba(236,242,238,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(236,242,238,0.45) 1px, transparent 1px)',
+                    backgroundSize: '56px 56px',
+                }}
+            />
 
-const IncomeExpenseCard = () => (
-    <div className="bg-white rounded-2xl p-4 shadow-md border border-slate-100">
-        <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-2">
-            Pemasukan vs Pengeluaran
-        </div>
-        <div className="grid grid-cols-2 gap-3 mb-3">
-            <div>
-                <div className="text-[10px] text-slate-500">Pemasukan</div>
-                <div className="text-base font-bold text-violet-600">Rp8,5jt</div>
-            </div>
-            <div>
-                <div className="text-[10px] text-slate-500">Pengeluaran</div>
-                <div className="text-base font-bold text-orange-600">Rp3,2jt</div>
-            </div>
-        </div>
-        <div className="flex items-end gap-1 h-10">
-            {[55, 70, 45, 80, 65, 75].map((h, i) => (
-                <div key={i} className="flex-1 flex flex-col gap-0.5 justify-end">
-                    <div className="bg-violet-400 rounded-sm" style={{ height: `${h}%`, minHeight: '4px' }} />
-                    <div className="bg-orange-400 rounded-sm" style={{ height: `${h * 0.45}%`, minHeight: '2px' }} />
-                </div>
-            ))}
-        </div>
-    </div>
-);
-
-const MonthlySummaryCard = () => (
-    <div className="bg-white rounded-2xl p-4 shadow-md border border-slate-100">
-        <div className="flex items-center justify-between mb-3">
-            <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Des 2026</div>
-            <span className="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full font-bold">
-                Sehat
-            </span>
-        </div>
-        <div className="text-2xl font-bold tracking-tight text-slate-900 mb-1">Rp5,3jt</div>
-        <div className="text-[10px] text-slate-500">Bersih bulan ini</div>
-        <div className="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-linear-to-r from-violet-500 to-violet-700 rounded-full" style={{ width: '62%' }} />
-        </div>
-        <div className="text-[10px] text-slate-500 mt-1.5">62% rasio tabungan</div>
-    </div>
-);
-
-const RecentTransactionsCard = () => (
-    <div className="bg-white rounded-2xl p-4 shadow-md border border-slate-100">
-        <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-3">Terbaru</div>
-        <div className="space-y-2.5">
-            {[
-                { icon: ShoppingBag, color: 'bg-blue-50 text-blue-600', name: 'Belanja Harian', amount: '-Rp250rb' },
-                { icon: Coffee, color: 'bg-amber-50 text-amber-600', name: 'Kopi Kenangan', amount: '-Rp35rb' },
-                { icon: TrendingUp, color: 'bg-emerald-50 text-emerald-600', name: 'Gaji', amount: '+Rp8,5jt', positive: true },
-            ].map((t, i) => (
-                <div key={i} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 min-w-0">
-                        <div className={`h-7 w-7 rounded-lg ${t.color} flex items-center justify-center shrink-0`}>
-                            <t.icon size={12} />
-                        </div>
-                        <span className="text-[11px] font-medium text-slate-900 truncate">{t.name}</span>
-                    </div>
-                    <span className={`text-[11px] font-semibold ${t.positive ? 'text-emerald-600' : 'text-slate-700'}`}>
-                        {t.amount}
+            {/* Top bar */}
+            <div className="relative z-10 flex items-center justify-between">
+                <div className="inline-flex items-center gap-2.5">
+                    <BrandMark size="sm" />
+                    <span className="text-sm font-semibold tracking-tight text-white">Dompetku</span>
+                    <span className="text-xs text-[#7E8F87] pl-2 border-l border-white/10">
+                        Buku Besar Pribadi
                     </span>
                 </div>
-            ))}
-        </div>
-    </div>
-);
-
-const CategoryDonutCard = () => (
-    <div className="bg-white rounded-2xl p-4 shadow-md border border-slate-100">
-        <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-3">
-            Kategori Teratas
-        </div>
-        <div className="flex items-center gap-3">
-            <div className="relative h-16 w-16 shrink-0">
-                <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
-                    <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" strokeWidth="6" />
-                    <circle cx="18" cy="18" r="14" fill="none" stroke="#7C3AED" strokeWidth="6" strokeDasharray="35 88" strokeLinecap="round" />
-                    <circle cx="18" cy="18" r="14" fill="none" stroke="#EA580C" strokeWidth="6" strokeDasharray="22 88" strokeDashoffset="-37" strokeLinecap="round" />
-                    <circle cx="18" cy="18" r="14" fill="none" stroke="#2563EB" strokeWidth="6" strokeDasharray="16 88" strokeDashoffset="-61" strokeLinecap="round" />
-                </svg>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#9AB0A6] bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#27BA8E]" />
+                    IDR · Multi-Mata Uang
+                </span>
             </div>
-            <div className="space-y-1.5 flex-1 min-w-0">
-                {[
-                    { name: 'Makanan', value: 'Rp1,2jt', color: 'bg-violet-500' },
-                    { name: 'Sewa', value: 'Rp2,5jt', color: 'bg-orange-500' },
-                    { name: 'Perjalanan', value: 'Rp800rb', color: 'bg-blue-500' },
-                ].map((c) => (
-                    <div key={c.name} className="flex items-center justify-between text-[10px]">
-                        <div className="flex items-center gap-1.5">
-                            <div className={`h-1.5 w-1.5 rounded-full ${c.color}`} />
-                            <span className="text-slate-600 font-medium">{c.name}</span>
+
+            {/* Editorial Centerpiece + Interactive Live Preview */}
+            <div className="relative z-10 my-auto py-8 space-y-8 max-w-xl">
+                <div className="space-y-3.5">
+                    <h1 className="font-display text-4xl xl:text-[50px] leading-[1.08] tracking-tight text-white">
+                        {headline}
+                    </h1>
+                    <p className="text-sm xl:text-[15px] text-[#98A7A0] leading-relaxed max-w-lg">
+                        {subheadline}
+                    </p>
+                </div>
+
+                {/* Interactive Telemetry Window */}
+                <div className="rounded-2xl bg-[#101714]/92 border border-white/10 backdrop-blur-md shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.07] bg-white/[0.02]">
+                        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#0A0F0D] border border-white/[0.07]">
+                            {PREVIEW_TABS.map((tab) => {
+                                const isActive = activeTab === tab.id;
+                                return (
+                                    <button
+                                        key={tab.id}
+                                        type="button"
+                                        onClick={() => setActiveTab(tab.id)}
+                                        className={`relative px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                                            isActive ? 'text-white' : 'text-[#7D8E86] hover:text-[#C5D2CC]'
+                                        }`}
+                                    >
+                                        {isActive && (
+                                            <motion.span
+                                                layoutId="authPreviewPill"
+                                                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                                className="absolute inset-0 rounded-md bg-[#182420] border border-[#27BA8E]/30"
+                                            />
+                                        )}
+                                        <span className="relative z-10">{tab.label}</span>
+                                    </button>
+                                );
+                            })}
                         </div>
-                        <span className="text-slate-900 font-semibold">{c.value}</span>
+                        <span className="font-mono-num text-[11px] text-[#7D8E86]">Des 2026</span>
                     </div>
-                ))}
-            </div>
-        </div>
-    </div>
-);
 
-const SavingsGoalCard = () => (
-    <div className="bg-linear-to-br from-emerald-50 via-white to-blue-50 rounded-2xl p-4 shadow-md border border-slate-100">
-        <div className="flex items-center gap-2 mb-3">
-            <div className="h-8 w-8 rounded-lg bg-linear-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
-                <Plane size={14} className="text-white" />
-            </div>
-            <div>
-                <div className="text-xs font-semibold text-slate-900">Dana Liburan</div>
-                <div className="text-[10px] text-slate-500">Target: Rp10jt</div>
-            </div>
-        </div>
-        <div className="flex items-baseline justify-between mb-1.5">
-            <span className="text-lg font-bold tracking-tight text-slate-900">Rp6,5jt</span>
-            <span className="text-[10px] text-emerald-600 font-bold">65%</span>
-        </div>
-        <div className="h-1.5 bg-white rounded-full overflow-hidden">
-            <div className="h-full bg-linear-to-r from-emerald-400 to-blue-500 rounded-full" style={{ width: '65%' }} />
-        </div>
-    </div>
-);
+                    <div className="p-5 min-h-[210px]">
+                        <AnimatePresence mode="wait">
+                            {activeTab === 'cashflow' && (
+                                <motion.div
+                                    key="cashflow"
+                                    initial={{ opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="space-y-4"
+                                >
+                                    <div className="flex items-baseline justify-between">
+                                        <div>
+                                            <div className="text-xs text-[#889991]">Saldo Bersih Bulan Ini</div>
+                                            <div className="font-mono-num text-2xl font-semibold text-white mt-0.5">
+                                                Rp 6.845.000
+                                            </div>
+                                        </div>
+                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#27BA8E] bg-[#27BA8E]/12 px-2.5 py-1 rounded-md">
+                                            <ArrowUpRight size={13} />
+                                            54,8% rasio tabungan
+                                        </span>
+                                    </div>
 
-const UpcomingBillCard = () => (
-    <div className="bg-white rounded-2xl p-4 shadow-md border border-slate-100">
-        <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
-                <Calendar size={16} className="text-rose-600" />
-            </div>
-            <div className="flex-1 min-w-0">
-                <div className="text-[10px] uppercase tracking-wider text-rose-600 font-bold">Jatuh tempo 2 hari lagi</div>
-                <div className="text-xs font-semibold text-slate-900">Bayar kost</div>
-            </div>
-            <div className="text-sm font-bold text-slate-900">Rp1,8jt</div>
-        </div>
-    </div>
-);
+                                    <div className="grid grid-cols-2 gap-3 pt-1">
+                                        <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
+                                            <div className="flex items-center justify-between text-[11px] text-[#889991]">
+                                                <span>Pemasukan</span>
+                                                <ArrowUpRight size={13} className="text-[#27BA8E]" />
+                                            </div>
+                                            <div className="font-mono-num text-sm font-semibold text-white mt-1">
+                                                +Rp 12.500.000
+                                            </div>
+                                        </div>
+                                        <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
+                                            <div className="flex items-center justify-between text-[11px] text-[#889991]">
+                                                <span>Pengeluaran</span>
+                                                <ArrowDownRight size={13} className="text-[#F06D51]" />
+                                            </div>
+                                            <div className="font-mono-num text-sm font-semibold text-white mt-1">
+                                                -Rp 5.655.000
+                                            </div>
+                                        </div>
+                                    </div>
 
-const PortfolioCard = () => (
-    <div className="bg-slate-900 rounded-2xl p-4 text-white shadow-xl">
-        <div className="flex items-center justify-between mb-3">
-            <div className="text-[10px] uppercase tracking-wider opacity-60 font-bold">Investasi</div>
-            <Receipt size={12} className="opacity-60" />
-        </div>
-        <div className="text-2xl font-bold tracking-tight mb-1">Rp24,5jt</div>
-        <div className="flex items-center gap-1.5 text-[11px]">
-            <span className="text-emerald-400 font-semibold">+Rp450rb</span>
-            <span className="opacity-50">hari ini</span>
-        </div>
-        <div className="mt-3 h-10">
-            <svg viewBox="0 0 100 30" className="w-full h-full" preserveAspectRatio="none">
-                <path
-                    d="M0,20 L15,18 L30,22 L45,15 L60,12 L75,8 L100,5"
-                    stroke="#34D399"
-                    strokeWidth="1.5"
-                    fill="none"
-                />
-                <path
-                    d="M0,20 L15,18 L30,22 L45,15 L60,12 L75,8 L100,5 L100,30 L0,30 Z"
-                    fill="url(#sparkGradient)"
-                />
-                <defs>
-                    <linearGradient id="sparkGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#34D399" stopOpacity="0.4" />
-                        <stop offset="100%" stopColor="#34D399" stopOpacity="0" />
-                    </linearGradient>
-                </defs>
-            </svg>
-        </div>
-    </div>
-);
+                                    {/* Mini bar rhythm */}
+                                    <div className="flex items-end gap-1.5 h-10 pt-1">
+                                        {[42, 58, 49, 72, 64, 83, 76, 92].map((v, idx) => (
+                                            <div key={idx} className="flex-1 flex flex-col justify-end h-full">
+                                                <div
+                                                    className={`w-full rounded-xs ${
+                                                        idx === 7 ? 'bg-[#27BA8E]' : 'bg-white/15'
+                                                    }`}
+                                                    style={{ height: `${v}%` }}
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </motion.div>
+                            )}
 
-const column1 = [
-    <BalanceCard key="balance" />,
-    <AIInsightCard key="ai" />,
-    <BudgetProgressCard key="budget" />,
-    <SubscriptionsCard key="subs" />,
-    <IncomeExpenseCard key="incexp" />,
-];
+                            {activeTab === 'budgets' && (
+                                <motion.div
+                                    key="budgets"
+                                    initial={{ opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="space-y-3.5"
+                                >
+                                    {[
+                                        { name: 'Makanan & Minuman', spent: 'Rp 1.450.000', limit: 'Rp 2.500.000', pct: 58, color: '#27BA8E' },
+                                        { name: 'Belanja Harian', spent: 'Rp 1.320.000', limit: 'Rp 1.800.000', pct: 73, color: '#E7A93C' },
+                                        { name: 'Transportasi', spent: 'Rp 480.000', limit: 'Rp 1.200.000', pct: 40, color: '#27BA8E' },
+                                    ].map((b) => (
+                                        <div key={b.name} className="space-y-1.5">
+                                            <div className="flex items-center justify-between text-xs">
+                                                <span className="font-medium text-[#E4ECE8]">{b.name}</span>
+                                                <span className="font-mono-num text-[#889991]">
+                                                    {b.spent} <span className="text-[#5B6B64]">/ {b.limit}</span>
+                                                </span>
+                                            </div>
+                                            <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                                                <div
+                                                    className="h-full rounded-full transition-all duration-500"
+                                                    style={{ width: `${b.pct}%`, backgroundColor: b.color }}
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </motion.div>
+                            )}
 
-const column2 = [
-    <MonthlySummaryCard key="monthly" />,
-    <RecentTransactionsCard key="recent" />,
-    <CategoryDonutCard key="cats" />,
-    <SavingsGoalCard key="savings" />,
-    <UpcomingBillCard key="bill" />,
-    <PortfolioCard key="portfolio" />,
-];
-
-const AuthHero = ({ headline, subheadline }) => (
-    <div className="relative h-full w-full overflow-hidden bg-linear-to-br from-violet-100 via-violet-50 to-white">
-        {/* <div className="absolute -top-32 -left-24 w-96 h-96 bg-violet-300/40 rounded-full blur-3xl pointer-events-none z-0" /> */}
-        <div className="absolute top-1/2 -right-24 w-80 h-80 bg-pink-200/30 rounded-full blur-3xl pointer-events-none z-0" />
-
-        {/* Full-height tilted card columns */}
-        <div className="absolute inset-0 overflow-hidden z-10">
-            <div
-                className="absolute -inset-40 flex gap-4"
-                style={{ transform: 'rotate(-7deg)' }}
-            >
-                <div className="flex-1 min-w-0">
-                    <div style={{ animation: 'scrollUp 45s linear infinite' }}>
-                        {[...column1, ...column1, ...column2]
-                            .sort(() => Math.random() - 0.5)
-                            .map((card, i) => (
-                                <div key={i} className="pb-4">
-                                    {card}
-                                </div>
-                            ))}
-                    </div>
-                </div>
-
-                <div className="flex-1 min-w-0">
-                    <div style={{ animation: 'scrollDown 45s linear infinite' }}>
-                        {[...column2, ...column2, ...column2].map((card, i) => (
-                            <div key={i} className="pb-4">
-                                {card}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="flex-1 min-w-0">
-                    <div style={{ animation: 'scrollUp 45s linear infinite' }}>
-                        {[...column1, ...column1, ...column2]
-                            .sort(() => Math.random() - 0.5)
-                            .map((card, i) => (
-                                <div key={i} className="pb-4">
-                                    {card}
-                                </div>
-                            ))}
+                            {activeTab === 'ai' && (
+                                <motion.div
+                                    key="ai"
+                                    initial={{ opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="space-y-3"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#27BA8E]">
+                                            <Sparkles size={13} />
+                                            Ringkasan Bulanan Gemini
+                                        </span>
+                                        <span className="font-mono-num text-xs px-2 py-0.5 rounded bg-[#27BA8E]/15 text-[#27BA8E]">
+                                            Skor 84/100
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-[#C7D3CD] leading-relaxed">
+                                        Pengeluaran rutin Anda terkendali di bawah 46% pemasukan. Mengurangi frekuensi kopi & pesan antar akhir pekan berpotensi menambah tabungan Rp 420.000/bulan.
+                                    </p>
+                                    <div className="pt-1 flex flex-wrap gap-2 text-[11px] text-[#8FA198]">
+                                        <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.06]">
+                                            Arus kas positif 6 bulan beruntun
+                                        </span>
+                                        <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.06]">
+                                            5 anggaran aktif terpantau
+                                        </span>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
                 </div>
+            </div>
 
-
+            {/* Bottom Assurance Strip */}
+            <div className="relative z-10 flex items-center justify-between text-xs text-[#73837B] pt-4 border-t border-white/[0.07]">
+                <div className="flex items-center gap-4">
+                    <span className="inline-flex items-center gap-1.5">
+                        <Shield size={13} className="text-[#27BA8E]" />
+                        Autentikasi JWT Terproteksi
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <Layers size={13} className="text-[#27BA8E]" />
+                        PostgreSQL & Gemini AI
+                    </span>
+                </div>
+                <span className="font-mono-num">v2.0</span>
             </div>
         </div>
-
-        {/* Top fade — gives the headline a clean backdrop */}
-        <div className="absolute top-0 left-0 right-0 h-64 bg-linear-to-b from-violet-100 via-violet-50/90 to-transparent pointer-events-none z-20" />
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-40 bg-linear-to-t from-white via-white/70 to-transparent pointer-events-none z-20" />
-
-        {/* Headline floats on top */}
-        <div className="absolute top-10 left-10 xl:top-14 xl:left-14 z-30 max-w-[70%]">
-            <h1 className="text-5xl xl:text-6xl font-normal tracking-tight text-slate-900 mb-2">
-                {headline}
-            </h1>
-            <p className="text-base text-slate-600">{subheadline}</p>
-        </div>
-    </div>
-);
+    );
+};
 
 export default AuthHero;
