@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
-import { Eye, EyeOff, Mail, Lock, ArrowRight, Check, KeyRound } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, ArrowRight, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import AuthHero from '../components/AuthHero.jsx';
 import BrandMark from '../components/BrandMark.jsx';
@@ -18,11 +18,6 @@ const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
     const [shakeKey, setShakeKey] = useState(0);
-
-    const fillDemo = () => {
-        setForm({ email: 'siisall@testdev.com', password: 'test123' });
-        setErrorMsg('');
-    };
 
     const onSubmit = async (e) => {
         e.preventDefault();
@@ -182,15 +177,6 @@ const Login = () => {
                                         <ArrowRight size={16} />
                                     </>
                                 )}
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={fillDemo}
-                                className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-secondary)] transition cursor-pointer"
-                            >
-                                <KeyRound size={13} />
-                                Isi kredensial akun demo
                             </button>
                         </div>
                     </form>
