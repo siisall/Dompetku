@@ -122,3 +122,35 @@ export const getMe = async (req, res) => {
         res.status(500).json({ message: 'Terjadi kesalahan pada server' });
     }
 };
+
+export const deleteAccount = async (req, res) => {
+    const { password } = req.body || {};
+
+    if (!password) {
+        return res.status(400).json({ message: 'Kata sandi diperlukan untuk menghapus akun' });
+    }
+
+    try {
+        const result = await pool.query(
+            'SELECT id, password_hash FROM users WHERE id = $1',
+            [req.userId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: 'User tidak ditemukan' });
+        }
+
+        const user = result.rows[0];
+        const match = await bcrypt.compare(password, user.password_hash);
+        if (!match) {
+            return res.status(401).json({ message: 'Kata sandi tidak sesuai' });
+        }
+
+        await pool.query('DELETE FROM users WHERE id = $1', [req.userId]);
+
+        res.json({ message: 'Akun dan seluruh data pencatatan berhasil dihapus secara permanen' });
+    } catch (error) {
+        console.error('DeleteAccount error:', error);
+        res.status(500).json({ message: 'Terjadi kesalahan pada server' });
+    }
+};

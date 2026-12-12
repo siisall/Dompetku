@@ -2,16 +2,23 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import Sidebar, { SidebarContent } from './Sidebar.jsx';
+import DeleteAccountModal from './DeleteAccountModal.jsx';
 import { NAV_ITEMS } from '../utils/navItems.js';
 import Topbar from './Topbar.jsx';
 
 const Layout = () => {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const location = useLocation();
+
+    const openDeleteAccountModal = () => {
+        setMobileOpen(false);
+        setDeleteModalOpen(true);
+    };
 
     return (
         <div className="h-dvh flex bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-hidden">
-            <Sidebar />
+            <Sidebar onRequestDeleteAccount={openDeleteAccountModal} />
 
             {/* Mobile Slide-Over Drawer */}
             <AnimatePresence>
@@ -36,6 +43,7 @@ const Layout = () => {
                                 navScope="mobile"
                                 onNavigate={() => setMobileOpen(false)}
                                 onCloseMobile={() => setMobileOpen(false)}
+                                onRequestDeleteAccount={openDeleteAccountModal}
                             />
                         </motion.div>
                     </div>
@@ -87,6 +95,11 @@ const Layout = () => {
                     </div>
                 </nav>
             </div>
+
+            <DeleteAccountModal
+                open={deleteModalOpen}
+                onClose={() => setDeleteModalOpen(false)}
+            />
         </div>
     );
 };

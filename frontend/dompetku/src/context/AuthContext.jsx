@@ -55,6 +55,16 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
     };
 
+    const deleteAccount = async (password) => {
+        const res = await api.delete(API_PATHS.AUTH.DELETE_ACCOUNT, {
+            data: { password },
+        });
+        localStorage.removeItem('token');
+        setAuthTransition(null);
+        setUser(null);
+        return res.data;
+    };
+
     return (
         <AuthContext.Provider
             value={{
@@ -63,6 +73,7 @@ export const AuthProvider = ({ children }) => {
                 login,
                 register,
                 logout,
+                deleteAccount,
                 authTransition,
                 completeAuthTransition,
             }}

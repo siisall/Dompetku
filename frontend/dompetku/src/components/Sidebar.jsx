@@ -1,12 +1,17 @@
 import { NavLink } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { LogOut, X } from 'lucide-react';
+import { LogOut, Trash2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { NAV_ITEMS } from '../utils/navItems.js';
 import BrandMark from './BrandMark.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
-export const SidebarContent = ({ onNavigate = null, onCloseMobile = null, navScope = 'desktop' }) => {
+export const SidebarContent = ({
+    onNavigate = null,
+    onCloseMobile = null,
+    onRequestDeleteAccount = null,
+    navScope = 'desktop',
+}) => {
     const { user, logout } = useAuth();
     const initial = user?.name?.[0]?.toUpperCase() || 'P';
 
@@ -103,14 +108,25 @@ export const SidebarContent = ({ onNavigate = null, onCloseMobile = null, navSco
                         <LogOut size={16} />
                     </button>
                 </div>
+
+                {onRequestDeleteAccount && (
+                    <button
+                        type="button"
+                        onClick={onRequestDeleteAccount}
+                        className="mt-2 w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium text-[var(--text-muted)] hover:text-[var(--expense)] hover:bg-[var(--expense-soft)] transition cursor-pointer"
+                    >
+                        <Trash2 size={13} />
+                        <span>Hapus Akun</span>
+                    </button>
+                )}
             </div>
         </div>
     );
 };
 
-const Sidebar = () => (
+const Sidebar = ({ onRequestDeleteAccount }) => (
     <aside className="w-[268px] border-r border-[var(--border-subtle)] hidden lg:flex flex-col shrink-0">
-        <SidebarContent navScope="desktop" />
+        <SidebarContent navScope="desktop" onRequestDeleteAccount={onRequestDeleteAccount} />
     </aside>
 );
 
